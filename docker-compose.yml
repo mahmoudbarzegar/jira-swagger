@@ -1,0 +1,30 @@
+services:
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    container_name: jira-swagger
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      SWAGGER_JSON: /spec/jira-openapi-pat.json
+      PERSIST_AUTHORIZATION: "false"
+      DOC_EXPANSION: "none"
+    volumes:
+      - ./jira-openapi-pat.json:/spec/jira-openapi-pat.json:ro
+
+  nginx:
+    image: nginx:alpine
+    container_name: jira-swagger-proxy
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    environment:
+      JIRA_HOST: ${JIRA_HOST}
+      JIRA_HOSTNAME: ${JIRA_HOSTNAME}
+      NGINX_ENVSUBST_FILTER: "^(JIRA_HOST|JIRA_HOSTNAME)$"
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${JIRA_CERT_PATH}:/etc/nginx/certs/jira.crt:ro
+    depends_on:
+      - swagger-ui
+

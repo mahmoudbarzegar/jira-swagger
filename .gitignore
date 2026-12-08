@@ -1,0 +1,10 @@
+.env
+*.crt
+*.key
+*.pem
+certs/
+
+# Local and obsolete configuration
+nginx.conf
+openapi.yaml
+jira-openapi.json

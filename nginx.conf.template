@@ -1,0 +1,23 @@
+server {
+    listen 80;
+    server_name _;
+
+    location /jira/ {
+        proxy_pass https://${JIRA_HOST}/rest/;
+
+        proxy_ssl_trusted_certificate /etc/nginx/certs/jira.crt;
+        proxy_ssl_verify on;
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${JIRA_HOSTNAME};
+
+        proxy_set_header Host ${JIRA_HOSTNAME};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        proxy_pass http://swagger-ui:8080/;
+        proxy_set_header Host $host;
+    }
+}
